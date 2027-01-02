@@ -1,65 +1,88 @@
-
-
 # Customer Churn Prediction
 
-I'm a B.Tech CSE (AI & ML) student, and this is my first end-to-end machine learning project. I'm building it step by step while learning each part properly, instead of copying a tutorial.
+An end-to-end machine learning project that predicts whether a telecom customer is likely to churn (leave the service). I built it as my first full ML project, from raw data to a deployed web app.
 
-## What problem am I solving?
+**Live demo:** https://customer-churn-prediction-pnfv7zcax9kb7valpawcow.streamlit.app/
 
-Telecom companies lose customers all the time, and keeping an old customer is usually cheaper than finding a new one. If a company knew which customers were likely to leave, it could reach out to them before they go.
+![App screenshot]
+<img width="636" height="904" alt="image" src="https://github.com/user-attachments/assets/9319d6b6-c4e8-49b7-b987-7a6c9c228642" />
 
-So the goal is simple: **given a customer's details, predict whether they will churn (leave) or not.**
 
-This is a binary classification problem. The answer is either Yes or No.
+## Problem
+
+Keeping an existing customer is usually cheaper than finding a new one. If a company can spot customers who are likely to leave, it can reach out before they go. This is a binary classification problem: Churn = Yes / No.
 
 ## Dataset
 
-I'm using the IBM Telco Customer Churn dataset from Kaggle:
+IBM Telco Customer Churn dataset from Kaggle:
 https://www.kaggle.com/datasets/blastchar/telco-customer-churn
 
-Each row is one customer. The columns include things like tenure, contract type, monthly charges and which services they use. The column I'm trying to predict is `Churn`.
+7,043 customers and 20 features after dropping the ID column. About 26.5% of customers churned, so the classes are imbalanced.
 
-The raw CSV is in the `data/` folder. I never edit it directly. All cleaning is done in code.
+## What I did
 
-## What I plan to do
+1. **Cleaning:** `TotalCharges` was stored as text. Converting it exposed 11 blank values. All 11 customers had tenure 0 and had not churned (new customers with no bill yet), so I filled them with 0. I dropped `customerID` because it carries no pattern. I found 22 duplicate rows, but they looked like different customers with similar simple plans, so I kept them.
+2. **EDA:** I explored churn against contract type, tenure, monthly charges and internet service, and checked correlations.
+3. **Preprocessing:** One-hot encoding for categorical columns and standard scaling for numeric ones, combined in a scikit-learn `ColumnTransformer` and `Pipeline`. I split the data (80/20, stratified) before fitting the preprocessor, so no test-set information leaked into training.
+4. **Modeling:** Logistic Regression, Decision Tree and Random Forest, all with `class_weight="balanced"`.
+5. **Deployment:** Saved the best pipeline with joblib and built a Streamlit app.
 
-- [x] Set up the repo and add the dataset
-- [ ] Load and understand the data
-- [ ] Clean the data
-- [ ] Exploratory data analysis (EDA) with charts
-- [ ] Feature engineering and preprocessing
-- [ ] Train three models: Logistic Regression, Decision Tree, Random Forest
-- [ ] Compare them with proper metrics (not just accuracy)
-- [ ] Save the best model
-- [ ] Build a small Streamlit app
-- [ ] Write up what I learned and what the model can't do
+## Key findings from EDA
 
-I'll tick these off as I finish them.
-
-## Tools
-
-Python, NumPy, Pandas, Matplotlib, Seaborn, scikit-learn, Streamlit, Google Colab and Git/GitHub.
-
-## Folder structure
-
-```
-Customer-Churn-Prediction/
-├── data/        raw dataset
-├── notebooks/   Colab/Jupyter notebooks
-├── notes/       my own revision notes
-└── README.md
-```
-
-More folders (like `models/` and `app.py`) will be added when I get to those steps.
-
-## What I'm learning along the way
-
-I'm keeping notes as I go, starting with NumPy (see `notes/numpy_notes.md`). I'm writing them in my own words so I can actually explain things in an interview later.
+- Month-to-month customers churned at 42.70%, one-year at 11.26% and two-year at 2.83%.
+- Churn is highest in the first few months. Tenure has the strongest correlation with churn (-0.35) among numeric columns.
+- Churned customers paid more per month (median 79.6 vs 64.4).
+- Fiber optic customers churned at 41.8%, compared with 18.9% for DSL and 7.4% with no internet.
+- These are associations, not proof of cause.
 
 ## Results
 
-Nothing yet, because I haven't trained any models. I'll add real numbers here once I have them, along with what worked, what didn't, and what the limitations are.
+Test set: 1,409 customers.
 
-## About me
+| Model | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|
+| Logistic Regression | 0.738 | 0.504 | 0.783 | 0.614 |
+| Decision Tree (max_depth=5) | 0.754 | 0.526 | 0.757 | 0.621 |
+| Random Forest | 0.759 | 0.532 | 0.762 | 0.626 |
 
-I'm Gyanvi Dwivedi, a B.Tech CSE (AI & ML) student.
+A model that always predicts "No churn" would score about 0.735 accuracy, so I focused on recall and F1 instead of accuracy. Without class weighting, my first Logistic Regression had 0.806 accuracy but caught only about 56% of churners. Weighting classes lowered accuracy and raised recall to about 78%.
+
+I chose Random Forest because it had the highest F1, but the three models are very close, and I used a single train/test split without cross-validation, so the differences may not be meaningful.
+
+## Limitations
+
+- The dataset has no columns for network speed, discounts, complaints or competitor offers, so the model cannot capture those reasons for churn.
+- Precision is about 0.53, so roughly half of the customers flagged as churners would not actually leave.
+- Only one train/test split was used. No cross-validation or hyperparameter tuning was done.
+- In the app, `TotalCharges` is estimated as tenure x monthly charges, since users would not know it.
+
+## Project structure
+
+```
+Customer-Churn-Prediction/
+├── data/            raw dataset
+├── notebooks/       01_data_exploration.ipynb, 02_preprocessing_and_modeling.ipynb
+├── models/          saved model (churn_model.joblib)
+├── screenshots/     app screenshot
+├── app.py           Streamlit app
+└── requirements.txt
+```
+
+## Run locally
+
+```
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+## Tools
+
+Python, Pandas, NumPy, Matplotlib, Seaborn, scikit-learn, Streamlit, joblib, Google Colab, Git/GitHub.
+
+## Next steps
+
+Cross-validation, hyperparameter tuning, adjusting the decision threshold, and trying gradient boosting.
+
+## About mm
+Gyanvi, B.Tech CSE (AI & ML) student. GitHub: dwivedigyanvi2-debug
+
