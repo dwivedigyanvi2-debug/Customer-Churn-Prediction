@@ -83,6 +83,6 @@ Python, Pandas, NumPy, Matplotlib, Seaborn, scikit-learn, Streamlit, joblib, Goo
 
 Cross-validation, hyperparameter tuning, adjusting the decision threshold, and trying gradient boosting.
 
-## About mm
+## About me
 Gyanvi, B.Tech CSE (AI & ML) student. GitHub: dwivedigyanvi2-debug
 
